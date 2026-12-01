@@ -8,6 +8,22 @@
   --accent: #1f7a5a;
   --accent-soft: #e5f2ec;
   --danger: #b4372f;
+  --field: #ffffff;
+  --on-accent: #ffffff;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #121314;
+  --card: #1c1d1f;
+  --text: #ececee;
+  --muted: #9a9aa2;
+  --line: #2e2f33;
+  --accent: #3fae84;
+  --accent-soft: #1d3a2f;
+  --danger: #ec7a70;
+  --field: #232427;
+  --on-accent: #0f1a15;
 }
 
 * { box-sizing: border-box; }
@@ -30,6 +46,9 @@ main {
 h1 { font-size: 28px; margin: 0 0 4px; }
 .subtitle { color: var(--muted); margin: 0 0 28px; }
 
+.header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+button.theme-toggle { background: var(--card); color: var(--text); border-color: var(--line); white-space: nowrap; }
+
 .card {
   background: var(--card);
   border: 1px solid var(--line);
@@ -47,7 +66,7 @@ input[type="text"], input[type="number"] {
   padding: 8px 10px;
   border: 1px solid var(--line);
   border-radius: 8px;
-  background: #fff;
+  background: var(--field);
   color: var(--text);
 }
 input:focus { outline: 2px solid var(--accent); outline-offset: -1px; border-color: transparent; }
@@ -59,7 +78,7 @@ button {
   border-radius: 8px;
   border: 1px solid var(--accent);
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   cursor: pointer;
 }
 button:disabled { opacity: 0.45; cursor: not-allowed; }
@@ -79,9 +98,9 @@ button.remove { background: transparent; color: var(--danger); border: none; pad
 .sharers { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .toggle {
   padding: 4px 10px; font-size: 13px; border-radius: 999px;
-  background: #fff; color: var(--muted); border: 1px solid var(--line);
+  background: var(--field); color: var(--muted); border: 1px solid var(--line);
 }
-.toggle.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+.toggle.on { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
 
 .hint { color: var(--muted); font-size: 13px; margin: 8px 0 0; }
 .warn { color: var(--danger); font-size: 13px; margin: 8px 0 0; }

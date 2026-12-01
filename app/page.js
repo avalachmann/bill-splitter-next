@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 const money = (n) =>
   n.toLocaleString("en-US", { style: "currency", currency: "USD" });
@@ -18,6 +18,19 @@ export default function Home() {
 
   const [taxPercent, setTaxPercent] = useState("8.25");
   const [tipPercent, setTipPercent] = useState("18");
+
+  // ---- Theme ----
+  const [theme, setTheme] = useState(null);
+  useEffect(() => {
+    setTheme(document.documentElement.dataset.theme || "light");
+  }, []);
+
+  function toggleTheme() {
+    const next = theme === "dark" ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem("theme", next); } catch {}
+    setTheme(next);
+  }
 
   // ---- People ----
   function addPerson(e) {
@@ -101,10 +114,19 @@ export default function Home() {
 
   return (
     <main>
-      <h1>Bill Splitter</h1>
-      <p className="subtitle">
-        Add who&apos;s at the table, enter what was ordered, and see what everyone owes.
-      </p>
+      <div className="header">
+        <div>
+          <h1>Bill Splitter</h1>
+          <p className="subtitle">
+            Add who&apos;s at the table, enter what was ordered, and see what everyone owes.
+          </p>
+        </div>
+        {theme && (
+          <button className="theme-toggle" onClick={toggleTheme}>
+            {theme === "dark" ? "☀ Light mode" : "☾ Dark mode"}
+          </button>
+        )}
+      </div>
 
       {/* People */}
       <section className="card">
