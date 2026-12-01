@@ -40,14 +40,49 @@ body {
 main {
   max-width: 760px;
   margin: 0 auto;
-  padding: 40px 20px 80px;
+  padding: 28px 20px 80px;
 }
 
 h1 { font-size: 28px; margin: 0 0 4px; }
 .subtitle { color: var(--muted); margin: 0 0 28px; }
 
-.header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
-button.theme-toggle { background: var(--card); color: var(--text); border-color: var(--line); white-space: nowrap; }
+/* ---- Top bar ---- */
+.topbar {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  flex-wrap: wrap;
+  max-width: 760px; margin: 0 auto; padding: 16px 20px 0;
+}
+.nav { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.brand { font-weight: 700; color: var(--text); text-decoration: none; margin-right: 10px; }
+.nav-link {
+  color: var(--muted); text-decoration: none; padding: 6px 10px; border-radius: 8px;
+}
+.nav-link:hover { color: var(--text); }
+.nav-link.active { color: var(--text); background: var(--card); border: 1px solid var(--line); }
+.who {
+  color: var(--muted); font-size: 13px; max-width: 200px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+button.small { padding: 6px 10px; font-size: 13px; }
+a { color: var(--accent); }
+
+/* ---- Forms / messages ---- */
+.stack { display: flex; flex-direction: column; gap: 12px; }
+.stack label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); }
+.stack input { width: 100%; }
+.error { color: var(--danger); font-size: 14px; margin: 0; }
+.success { color: var(--accent); font-size: 14px; margin: 0; }
+.tabs { display: flex; gap: 6px; margin-bottom: 16px; }
+.auth { max-width: 400px; margin: 0 auto; }
+
+/* ---- History ---- */
+.split-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.split-head h2 { margin: 0; }
+.meta { color: var(--muted); font-size: 13px; }
+.big { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+details { margin-top: 10px; }
+summary { cursor: pointer; color: var(--muted); font-size: 13px; }
+ul.items { margin: 8px 0 0; padding-left: 18px; color: var(--muted); font-size: 14px; }
 
 .card {
   background: var(--card);

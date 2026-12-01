@@ -1,6 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
+import { supabase } from "../lib/supabase";
+import { useSession } from "../lib/useSession";
+
+const round2 = (n) => Math.round(n * 100) / 100;
 
 const money = (n) =>
   n.toLocaleString("en-US", { style: "currency", currency: "USD" });
@@ -19,18 +24,17 @@ export default function Home() {
   const [taxPercent, setTaxPercent] = useState("8.25");
   const [tipPercent, setTipPercent] = useState("18");
 
-  // ---- Theme ----
-  const [theme, setTheme] = useState(null);
-  useEffect(() => {
-    setTheme(document.documentElement.dataset.theme || "light");
-  }, []);
+  // ---- Saving ----
+  const { session } = useSession();
+  const [title, setTitle] = useState("");
+  const [saveStatus, setSaveStatus] = useState("idle"); // idle | saving | saved
+  const [saveError, setSaveError] = useState("");
 
-  function toggleTheme() {
-    const next = theme === "dark" ? "light" : "dark";
-    document.documentElement.dataset.theme = next;
-    try { localStorage.setItem("theme", next); } catch {}
-    setTheme(next);
-  }
+  // Any change after saving means there's something new to save.
+  useEffect(() => {
+    setSaveStatus("idle");
+    setSaveError("");
+  }, [people, items, taxPercent, tipPercent, title]);
 
   // ---- People ----
   function addPerson(e) {
@@ -85,6 +89,7 @@ export default function Home() {
     setPersonName("");
     setItemName("");
     setItemPrice("");
+    setTitle("");
   }
 
   // ---- Math ----
@@ -112,21 +117,43 @@ export default function Home() {
   const billSubtotal = items.reduce((sum, it) => sum + it.price, 0);
   const sum = (key) => rows.reduce((acc, r) => acc + r[key], 0);
 
+  async function saveSplit() {
+    setSaveStatus("saving");
+    setSaveError("");
+    const nameOf = Object.fromEntries(people.map((p) => [p.id, p.name]));
+    const { error } = await supabase.from("splits").insert({
+      title: title.trim() || null,
+      tax_percent: tax * 100,
+      tip_percent: tip * 100,
+      total: round2(sum("total")),
+      people: people.map((p) => p.name),
+      items: items.map((it) => ({
+        name: it.name,
+        price: it.price,
+        shared_by: it.sharers.map((s) => nameOf[s]),
+      })),
+      results: rows.map((r) => ({
+        name: r.name,
+        food: round2(r.sub),
+        tax: round2(r.tax),
+        tip: round2(r.tip),
+        total: round2(r.total),
+      })),
+    });
+    if (error) {
+      setSaveStatus("idle");
+      setSaveError(error.message);
+    } else {
+      setSaveStatus("saved");
+    }
+  }
+
   return (
     <main>
-      <div className="header">
-        <div>
-          <h1>Bill Splitter</h1>
-          <p className="subtitle">
-            Add who&apos;s at the table, enter what was ordered, and see what everyone owes.
-          </p>
-        </div>
-        {theme && (
-          <button className="theme-toggle" onClick={toggleTheme}>
-            {theme === "dark" ? "☀ Light mode" : "☾ Dark mode"}
-          </button>
-        )}
-      </div>
+      <h1>Split a bill</h1>
+      <p className="subtitle">
+        Add who&apos;s at the table, enter what was ordered, and see what everyone owes.
+      </p>
 
       {/* People */}
       <section className="card">
@@ -284,6 +311,41 @@ export default function Home() {
           </>
         )}
       </section>
+
+      {/* Save */}
+      {people.length > 0 && items.length > 0 && (
+        <section className="card">
+          <h2>5. Save to history</h2>
+          {!supabase ? (
+            <p className="hint">Saving needs Supabase. Add your keys to .env.local to turn it on.</p>
+          ) : !session ? (
+            <p className="hint">
+              <Link href="/login">Log in</Link> to save this split to your history.
+            </p>
+          ) : (
+            <>
+              <div className="row">
+                <input
+                  className="grow"
+                  type="text"
+                  placeholder="Name this split (optional, e.g. Friday dinner)"
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                />
+                <button onClick={saveSplit} disabled={saveStatus !== "idle"}>
+                  {saveStatus === "saving" ? "Saving…" : saveStatus === "saved" ? "Saved ✓" : "Save"}
+                </button>
+              </div>
+              {saveStatus === "saved" && (
+                <p className="success" style={{ marginTop: 8 }}>
+                  Saved. <Link href="/history">View history</Link>
+                </p>
+              )}
+              {saveError && <p className="error" style={{ marginTop: 8 }}>{saveError}</p>}
+            </>
+          )}
+        </section>
+      )}
 
       <div className="row" style={{ justifyContent: "flex-end" }}>
         <button className="ghost" onClick={reset}>Start over</button>
